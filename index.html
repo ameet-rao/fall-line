@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fall Line</title>
+<meta name="claude:search" content="A 3D snowboarding game you play with your body in front of a webcam, or with the keyboard. Lean to carve, crouch and stand up to jump, reach down to grab, and chain tricks for points and medals. One long descent runs past blue ice walls, a sunny ridge, a split stone tower and a golden-hour pine forest, with realistic snow, spray and light.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+</head>
+<body class="booting">
+<canvas id="view" aria-label="The mountain"></canvas>
+<div id="shade"></div>
+
+<div id="hud" hidden>
+  <div class="tl"><div id="score">0</div><div id="best"></div></div>
+  <div class="tr"><div id="clock">0:00</div><div id="left"></div><div id="line"><i></i><b></b></div></div>
+  <div id="areaName"></div>
+  <div id="cue"></div>
+  <div id="combo"><div id="trick"></div><div id="potRow"><span id="pot"></span><span id="mult"></span></div><div id="timer"><i></i></div><div id="feed"></div></div>
+  <div class="br"><span id="speed">0</span><small>mph</small></div>
+  <div id="lessonBox" hidden><h2 id="lTitle"></h2><p id="lText"></p><div id="lBar"><i></i></div></div>
+</div>
+<div id="tile" hidden><canvas id="cam" width="300" height="372"></canvas><span id="lost"></span></div>
+<div id="count"></div>
+<div id="toast" role="status"></div>
+<div id="hand"><i></i></div>
+
+<section id="boot" class="screen on">
+  <h1>Fall Line</h1>
+  <div id="bar"><i></i></div><p id="bootText">Waking the mountain</p>
+</section>
+
+<section id="title" class="screen">
+  <h1>Fall Line</h1>
+  <p class="lede">Lean to carve. Crouch and stand to fly.</p>
+  <div id="modes" role="radiogroup" aria-label="Kind of ride"><button role="radio" data-mode="run">Timed run</button><button role="radio" data-mode="free">Free ride</button><button role="radio" data-mode="lesson">Lesson</button></div><p id="modeText"></p>
+  <nav>
+    <button class="big" id="goBody" data-hold>Ride with your body<small>Uses your webcam</small></button>
+    <button class="big ghost" id="goKeys">Ride with the keyboard<small id="keyLine">Arrows, space and G</small></button>
+  </nav>
+  <nav class="small">
+    <button id="goWear">Outfit</button><button id="goSet">Settings</button><button id="goHow">How to ride</button>
+  </nav>
+  <div id="rank"></div>
+</section>
+
+<section id="safety" class="screen center"><div class="sheet"><h2>Clear about two meters around you</h2><p>You don’t need to jump. Standing up quickly from a crouch does it. Move rugs and pets out of the way, and stop if anything hurts.</p><p class="quiet">Your video is read on this computer, frame by frame. It is never saved or sent anywhere.</p><div class="row"><button class="big" id="safeOk">Turn on the camera</button><button class="text" data-back>Back</button></div></div></section>
+
+<section id="camera" class="screen center"><div class="sheet"><h2 id="camHead">Allow the camera when your browser asks</h2><p id="camText">The page may reload once after you allow it. Your place is kept.</p><div id="camBar"><i></i></div><p class="quiet" id="camNote"></p><div class="row"><button class="big" id="camRetry" hidden>Try the camera again</button><button class="big ghost" id="camKeys">Use the keyboard instead</button><button class="text" data-back>Back</button></div></div></section>
+
+<section id="calib" class="screen"><div id="calWrap"><canvas id="calCam" width="960" height="720"></canvas><div id="calSide"><p id="calStep"></p><h2 id="calTitle"></h2><p id="calTip"></p><div class="dots" id="calDots"></div><div class="row"><button class="text" id="calSeat">I’ll play sitting down</button><button class="text" id="calSwap" hidden>Swap stance</button><button class="text" data-back>Cancel</button></div></div></div></section>
+
+<section id="same" class="screen center"><div class="sheet"><h2>Same rider as last time?</h2><p id="sameText">Stand sideways and relaxed for two seconds and we’ll use your saved setup.</p><div id="sameBar"><i></i></div><div class="row"><button class="big ghost" id="sameNo" data-hold>Set up again</button><button class="text" data-back>Back</button></div></div></section>
+
+<section id="pause" class="screen center"><div class="sheet"><h2 id="pauseHead">Paused</h2><p id="pauseText"></p><div class="row"><button class="big" id="resume" data-hold>Keep riding</button><button class="big ghost" id="restart" data-hold>Start over</button></div><div class="row"><button class="text" id="pRecal" hidden>Set up again</button><button class="text" id="pSet">Settings</button><button class="text" id="quit">Leave the run</button></div></div></section>
+
+<section id="results" class="screen"><div id="resPanel">
+  <div id="medal"><svg viewBox="0 0 120 150" aria-hidden="true"><path class="rib" d="M38 0h18l10 48H50zM82 0H64L54 48h16z"/><circle class="rim" cx="60" cy="96" r="48"/><circle class="face" cx="60" cy="96" r="40"/><path class="peak" d="M28 118 52 78l10 15 9-12 21 37z"/><path class="line" d="M52 78c-2 14 12 14 8 24s-14 8-12 16"/></svg><div><p id="medalName"></p><div id="final">0</div><p id="nextMedal"></p></div></div>
+  <div id="recs"></div>
+  <div id="cols"><div><h3>Where it came from</h3><div id="break"></div></div><div><h3>This run</h3><dl id="facts"></dl></div></div>
+  <h3>Goals</h3><ul id="goals"></ul>
+  <div class="row"><button class="big" id="again" data-hold>Ride again</button><button class="big ghost" id="toTitle" data-hold>Back to the start</button><button class="text" id="report">Copy debug report</button></div>
+</div><p id="replayTag"></p></section>
+
+<section id="settings" class="screen center"><div class="sheet wide"><h2>Settings</h2><div id="setBody"></div><div class="row"><button class="big" data-back>Done</button></div></div></section>
+<section id="wear" class="screen"><div id="wearPanel"><h2>Outfit</h2><p id="wearText"></p><div id="wearList"></div><button class="big" data-back>Done</button></div></section>
+<section id="how" class="screen center"><div class="sheet wide"><h2>How to ride</h2><div class="tableWrap"><table><thead><tr><th>Move</th><th>With your body</th><th>Keyboard</th></tr></thead><tbody id="howRows"></tbody></table></div><p class="quiet">Every move in a chain raises the multiplier, up to ×5. Three quiet seconds on the snow bank the points. A crash keeps half.</p><div class="row"><button class="big" data-back>Done</button></div></div></section>
+<div id="tune" hidden></div>
+<div id="fatal" hidden></div>
+<script>window.addEventListener('error',function(e){if(window.__ok)return;var f=document.getElementById('fatal');f.hidden=false;f.textContent='Fall Line could not start. '+(e.message||'A file did not load.')+' Try reloading, or a current version of Chrome, Edge or Safari.'});</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

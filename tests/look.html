@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js"}}</script>
+<script type=module>
+globalThis.__DEV=1;
+import {Stage} from '/src/render/stage.js';import {CameraRig} from '/src/render/camera.js';import {Mountain} from '/src/sim/mountain.js';import {Rider} from '/src/sim/rider.js';import {Bot} from '/src/sim/bot.js';import {viewOf} from '/src/sim/view.js';import {GAME} from '/src/config.js';
+const m=new Mountain(GAME.seed),st=new Stage(document.getElementById('c'),m,new URLSearchParams(location.search).get('q')||'high');let t0=performance.now();
+await st.build();st.resize(innerWidth,innerHeight,1);console.log('build ms',(performance.now()-t0).toFixed(0));
+const r=new Rider(m),rig=new CameraRig(st.cam,m);window.bot=new Bot(m,{});Object.assign(window,{st,r,rig,m});
+let land=false,lh=0;window.sim=(sec,cb)=>{const n=Math.round(sec*60);for(let i=0;i<n;i++){for(let k=0;k<2;k++){const ev=[];r.step(window.bot.intent(r,1/120),1/120,ev);for(const e of ev)if(e.type==='land')land=true}const vs=viewOf(r,{land});land=false;if(cb)cb(vs,1/60,i);else rig.chase(vs,1/60);if(i===n-1){window.last=vs;st.frame(vs,1/60)}else if(i>n-140)st.frame(vs,1/60,{draw:false})}};
+window.at=(s,v=18,opt)=>{r.reset(s,v);bot=new Bot(m,opt||{});rig.cut();st.clearSnow();const vs=viewOf(r);rig.chase(vs,.016);st.cam.updateMatrixWorld();st.terrain.update(s,true);};
+window.grab=(q=.9)=>document.getElementById('c').toDataURL('image/jpeg',q);
+window.hold=(u,o={})=>{bot={intent:()=>({t:0,source:'x',steer:u,tuck:0,crouch:.2,pop:null,grab:null,flip:false,brake:false,confidence:1,arms:null,...o})}};window.ready=1;
+</script>

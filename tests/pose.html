@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js"}}</script><script type=module>
+import {PoseStream} from '/src/track/camera.js';
+window.go=async(sec)=>{const out=[];const s=new PoseStream({onPose:(lm,a,t)=>out.push({t:+t.toFixed(3),a,lm:lm&&lm.slice(0,27).map(p=>[+p.x.toFixed(4),+p.y.toFixed(4),+(p.visibility??1).toFixed(3)])})});await s.load();console.log('loaded',s.delegate,!!s.worker);await s.open();await new Promise(r=>setTimeout(r,sec*1000));s.stop();return{out,stat:s.stat(),lat:s.latency,lum:s.lum}};window.ready=1;
+</script>

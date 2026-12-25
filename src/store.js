@@ -1,0 +1,7 @@
+// Everything the game remembers between visits. Kept in this browser only.
+const KEY = 'fall-line-1';
+const blank = () => ({ xp: 0, runs: 0, outfit: 0, control: 'keys', lessonDone: false, cal: null, records: { body: {}, keys: {} }, ghosts: { body: null, keys: null }, set: { quality: 'auto', sensitivity: 1, assist: 0.35, calm: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false, oneHand: false, seated: false, swap: false, tile: 'video', cues: true, ghost: true, music: 0.6, sfx: 0.85 } });
+export function loadProfile() { const b = blank(); try { const p = JSON.parse(localStorage.getItem(KEY)); if (p) return { ...b, ...p, set: { ...b.set, ...p.set }, records: { ...b.records, ...p.records }, ghosts: { ...b.ghosts, ...p.ghosts } }; } catch { /* storage off or damaged: start fresh */ } return b; }
+export function saveProfile(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); return true; } catch { return false; } }
+// a note that survives the one reload some browsers do after the camera is allowed
+export const pending = { set(v) { try { sessionStorage.setItem(KEY + '-cam', JSON.stringify({ ...v, t: Date.now() })); } catch { /* fine */ } }, get() { try { const v = JSON.parse(sessionStorage.getItem(KEY + '-cam')); return v && Date.now() - v.t < 120000 ? v : null; } catch { return null; } }, clear() { try { sessionStorage.removeItem(KEY + '-cam'); } catch { /* fine */ } } };

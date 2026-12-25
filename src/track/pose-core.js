@@ -1,0 +1,15 @@
+// Loads MediaPipe from the game's own files and runs it. Used inside the worker, or on the page if workers are blocked.
+import { FilesetResolver, PoseLandmarker } from '../../vendor/vision_bundle.js';
+const V = new URL('../../vendor/', import.meta.url).href; const FAKE = V + 'vision_wasm_module_internal.wasm';
+async function unpack(name, onBytes) { const r = await fetch(V + name); if (!r.ok) throw new Error('missing ' + name); let s; if (r.body && onBytes) { const rd = r.body.getReader(), dec = new TextDecoder(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; onBytes(value.length); parts.push(dec.decode(value, { stream: true })); } s = parts.join(''); } else s = await r.text(); const b = atob(s.slice(s.indexOf('"') + 1, s.lastIndexOf('"'))), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+export class PoseCore {
+  constructor(note = () => {}) { this.note = note; this.lm = null; this.name = ''; this.last = 0; }
+  async init() { const seen = (n) => this.note({ bytes: n }); const [wasm, lite] = await Promise.all([unpack('vision_wasm.json', seen), unpack('pose_lite.json', seen)]); this.wasm = wasm; this.lm = await this._make(lite); this.name = 'lite'; this.note({ ready: true, delegate: this.delegate }); }
+  async _make(model) {
+    const old = self.fetch; self.fetch = (u, o) => (String(u && u.url ? u.url : u).endsWith('vision_wasm_module_internal.wasm') ? Promise.resolve(new Response(this.wasm.slice(), { headers: { 'Content-Type': 'application/wasm' } })) : old(u, o));
+    try { const set = await FilesetResolver.forVisionTasks(V.replace(/\/$/, ''), true); set.wasmLoaderPath = V + 'vision_wasm_module.js'; set.wasmBinaryPath = FAKE; const opt = (d) => ({ baseOptions: { modelAssetBuffer: model.slice(), delegate: d }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 }); for (const d of this.delegate ? [this.delegate] : ['GPU', 'CPU']) { try { const l = await PoseLandmarker.createFromOptions(set, opt(d)); this.delegate = d; return l; } catch (e) { if (d === 'CPU') throw e; } } } finally { self.fetch = old; }
+  }
+  async upgrade() { if (this.name === 'full' || this.up) return; this.up = true; const m = await unpack('pose_full.json'); const n = await this._make(m); const o = this.lm; this.lm = n; this.name = 'full'; this.last = 0; o.close(); this.note({ model: 'full' }); }
+  async lite() { if (this.name !== 'full') return; const n = await this._make(await unpack('pose_lite.json')); const o = this.lm; this.lm = n; this.name = 'lite'; o.close(); this.note({ model: 'lite' }); }
+  detect(img, t) { const ts = Math.max(this.last + 1, t); this.last = ts; const a = performance.now(), r = this.lm.detectForVideo(img, ts); return { lm: r.landmarks[0] || null, ms: performance.now() - a }; }
+}
