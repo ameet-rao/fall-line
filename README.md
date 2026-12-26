@@ -2,7 +2,7 @@
 
 A snowboarding game you play with your body in front of a webcam, or with the keyboard. Play it: https://ameet-rao.github.io/fall-line/
 
-- **Run it locally:** serve this folder over HTTP (`npx serve .`) and open it. There is no build step. Three.js 0.188.0 is included; the fonts load from Google Fonts.
+- **Run it locally:** serve this folder over HTTP (`npx serve .`) and open it. There is no build step. Three.js 0.188.0 is included, and so are the fonts (Outfit and Quicksand, SIL Open Font License).
 - **Tests:** `node --test tests/*.test.js` (37 tests: scoring, physics, tracking, gestures; one needs a private recording and is skipped without it).
 - **Tuning:** press the backtick key in the game to edit every number live, or change `src/config.js`.
 - **Test hook:** open with `#dev` to get the game object as `window.fl`.
