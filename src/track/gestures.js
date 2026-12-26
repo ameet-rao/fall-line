@@ -3,11 +3,11 @@ import { TRACK as T } from '../config.js'; import { clamp, clamp01, Spring, DEG 
 let popId = 5e6;
 export class BodyReader {
   constructor(cal, opts = {}) { this.opts = { oneHand: false, ...opts }; this.setCal(cal); this.listeners = { pop: [] }; this.stats = { frames: 0, low: 0, pops: 0 }; }
-  setCal(cal) { this.cal = cal; this.fs = new OneEuro(T.steer.minCutoff, T.steer.beta); this.fc = new OneEuro(2, 0.8); this.fr = new OneEuro(T.popMinCutoff, 1.2, 6); this.fa = new OneEuro(2, 0.6); this.fb = new OneEuro(2, 0.6); this.u = 0; this.crouch = 0; this.tuck = false; this.tuckT = 0; this.pop = null; this.lastPop = -9; this.lowT = null; this.t = 0; this.lastGood = 0; this.last = null; this.crouchPeak = []; this.grabL = 0; this.grabR = 0; this.grab = null; this.upT = 0; this.bothUp = false; this.conf = 0; this.air = false; this.airStart = -9; this.sp = new Spring(0, 34); this.ready = false; this.arms = { front: 0, back: 0 }; this.f = null; }
+  setCal(cal) { this.cal = cal; this.fs = new OneEuro(T.steer.minCutoff, T.steer.beta); this.fc = new OneEuro(4, 2); this.fr = new OneEuro(T.popMinCutoff, 1.2, 6); this.fa = new OneEuro(4, 1.5); this.fb = new OneEuro(4, 1.5); this.u = 0; this.crouch = 0; this.tuck = false; this.tuckT = 0; this.pop = null; this.lastPop = -9; this.lowT = null; this.t = 0; this.lastGood = 0; this.last = null; this.crouchPeak = []; this.grabL = 0; this.grabR = 0; this.grab = null; this.upT = 0; this.bothUp = false; this.conf = 0; this.air = false; this.airStart = -9; this.sp = new Spring(0, 60); this.ready = false; this.arms = { front: 0, back: 0 }; this.f = null; }
   setAir(on, t) { if (on && !this.air) this.airStart = t; this.air = on; }
   push(lm, aspect, t) { // t seconds
     this.stats.frames++; const dt = Math.min(0.1, Math.max(0.001, t - this.t)); this.t = t; if (!lm) { this.stats.low++; this.conf *= 0.5; return; } const b = body(lm, aspect), c = this.cal, f = features(b, c);
-    if (this.last && t - this.lastGood < 0.4 && Math.hypot(b.H.x - this.last.x, b.H.y - this.last.y) > 0.6 * c.L && !c.seated) { this.stats.low++; return; } // somebody else, or a glitch
+    if (this.last && t - this.lastGood < 0.4 && Math.hypot(b.H.x - this.last.x, b.H.y - this.last.y) > 0.9 * c.L && !c.seated) { this.stats.low++; return; } // somebody else, or a glitch
     this.conf = f.conf; if (f.conf < T.minConfidence) { this.stats.low++; return; } this.last = b.H; this.lastGood = t; this.ready = true; this.b = b; this.f = f;
     // steering
     const u = shape(clamp(f.uraw * T.sensitivity, -1, 1)); this.fs.mc = T.steer.minCutoff; this.fs.b = T.steer.beta; const uf = this.fs.push(u, t); this.u = uf; this.du = this.fs.dx;
@@ -24,7 +24,7 @@ export class BodyReader {
     if (!this.air && Math.abs(u) < 0.12 && Math.abs(cr) < 0.15) { const k = dt / T.recenterS; c.th0 += f.theta * k; if (!c.seated) { c.hx += (b.H.x - c.hx) * k; c.hy += (b.H.y - c.hy) * k; } }
   }
   // state: ok | hold | weak | lost
-  health(t) { const gap = t - this.lastGood; return gap < 0.12 ? 'ok' : gap < T.holdS ? 'hold' : gap < T.pauseS ? 'weak' : 'lost'; }
+  health(t) { const gap = t - this.lastGood; return gap < 0.2 ? 'ok' : gap < T.holdS ? 'hold' : gap < T.pauseS ? 'weak' : 'lost'; }
   intent(t, dt) {
     const I = neutralIntent('body'), h = this.health(t), gap = t - this.lastGood; let u = this.u + clamp((this.du || 0) * T.predictS, -T.predictMax, T.predictMax); if (h === 'weak' || h === 'lost') u *= clamp01(1 - (gap - T.holdS) / (T.pauseS - T.holdS)); I.steer = clamp(this.sp.step(clamp(u, -1, 1), dt), -1, 1); I.crouch = clamp01(this.crouch); I.tuck = this.tuck ? clamp01(this.cal.seated ? 1 : 0.5 + (this.crouch - T.tuckOff)) : 0; I.pop = this.pop; I.grab = this.air ? this.grab : null; I.flip = this.air && this.bothUp && t - this.airStart < T.flipWindowS; I.brake = !this.air && this.upT > T.handsUpBrakeS; I.arms = this.arms; I.confidence = h === 'ok' ? this.conf : h === 'hold' ? 0.5 : 0; I.t = t * 1000; return I;
   }

@@ -35,7 +35,7 @@ export class Rider {
     if (this.state === 'crash') return this._stepCrash(dt, ev);
     const m = this.m, target = clamp(I.steer, -1, 1);
     // --- steer: the intent is already filtered, this only gives the board a little mass
-    const old = this.u; this.u = damp(this.u, target, 16, dt); this.tuck = damp(this.tuck, I.tuck, 8, dt); this.crouch = damp(this.crouch, clamp01(Math.max(I.crouch, I.tuck)), 14, dt);
+    const old = this.u; this.u = damp(this.u, target, I.source === 'body' ? 32 : 18, dt); this.tuck = damp(this.tuck, I.tuck, 8, dt); this.crouch = damp(this.crouch, clamp01(Math.max(I.crouch, I.tuck)), 14, dt);
     if (I.tuck > 0.5) this.stats.tuckT += dt;
     // snapping edge to edge in under a quarter second skids
     if (Math.abs(this.u) > 0.5) { const sg = Math.sign(this.u); if (this._sg && sg !== this._sg && this.time - this._sgT < 0.2 && !this.air) this.skidT = 0.45; this._sg = sg; this._sgT = this.time; }
