@@ -9,8 +9,8 @@ export const AREAS = [
 ];
 
 export const TRACK = {
-  deadZone: 0.09, curve: 1.1, reach: 0.64, leanGain: 1.42, leanWeight: 0.8, shiftWeight: 0.2,
-  leanClampDeg: [18, 32],
+  deadZone: 0.09, curve: 1.1, reach: 0.64, leanGain: 1.18, leanWeight: 0.8, shiftWeight: 0.2,
+  leanClampDeg: [22, 32],
   steer: { minCutoff: 2.6, beta: 2.2 }, popMinCutoff: 7,
   predictS: 0.09, predictMax: 0.3,
   tuckOn: 0.4, tuckOff: 0.28, tuckHoldS: 0.08,
@@ -18,6 +18,7 @@ export const TRACK = {
   grabDrop: 0.08, grabHoldS: 0.05, handsUpBrakeS: 0.4, flipWindowS: 0.25,
   minConfidence: 0.15, holdS: 0.6, pauseS: 1.4, goneS: 3,
   recenterS: 20, sensitivity: 1, assist: 0.35,
+  handHoldS: 0.8, // setup: how long a raised hand is held to go to the next step
   hunch: [0.13, 0.22], // seated mode: how far the back rounds for a full crouch, in torso lengths
   hunchRise: 0.32, shrugRise: 0.7, // seated jump: sitting up fast from a hunch, or a quick shrug; torso lengths per second
 };

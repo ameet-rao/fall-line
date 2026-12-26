@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fall Line</title>
 <meta name="claude:search" content="A 3D snowboarding game you play with your body in front of a webcam, or with the keyboard. Lean to carve, crouch and stand up to jump, reach down to grab, and chain tricks for points and medals. One long descent runs past blue ice walls, a sunny ridge, a split stone tower and a golden-hour pine forest, with realistic snow, spray and light.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 </head>
@@ -52,9 +50,9 @@
 
 <section id="camera" class="screen center"><div class="sheet"><h2 id="camHead">Allow the camera when your browser asks</h2><p id="camText">The page may reload once after you allow it. Your place is kept.</p><div id="camBar"><i></i></div><p class="quiet" id="camNote"></p><div class="row"><button class="big" id="camRetry" hidden>Try the camera again</button><button class="big ghost" id="camKeys">Use the keyboard instead</button><button class="text" data-back>Back</button></div></div></section>
 
-<section id="calib" class="screen"><div id="calWrap"><canvas id="calCam" width="960" height="720"></canvas><div id="calSide"><p id="calStep"></p><h2 id="calTitle"></h2><p id="calTip"></p><div class="dots" id="calDots"></div><div class="row"><button class="big ghost" id="calSkip">Skip this step</button><button class="text" id="calSeat">I’ll play sitting down</button><button class="text" id="calSwap" hidden>Swap stance</button><button class="text" data-back>Cancel</button></div></div></div></section>
+<section id="calib" class="screen"><div id="calWrap"><canvas id="calCam" width="960" height="720"></canvas><div id="calSide"><p id="calStep"></p><h2 id="calTitle"></h2><p id="calTip"></p><div class="dots" id="calDots"></div><p id="calHow">Take your time. To move on, raise one hand above your head and hold it, or press Space.</p><div class="row"><button class="big" id="calNext">Next step</button><button class="text" id="calSeat">I’ll play sitting down</button><button class="text" id="calSwap" hidden>Swap stance</button><button class="text" data-back>Cancel</button></div></div></div></section>
 
-<section id="same" class="screen center"><div class="sheet"><h2>Same rider as last time?</h2><p id="sameText">Stand sideways and relaxed for a moment and we’ll use your saved setup.</p><div id="sameBar"><i></i></div><div class="row"><button class="big ghost" id="sameNo" data-hold>Set up again</button><button class="text" data-back>Back</button></div></div></section>
+<section id="same" class="screen center"><div class="sheet"><h2>Same rider as last time?</h2><p id="sameText">Your saved setup is ready. Press Space to ride, or raise a hand and hold it over a button.</p><div class="row"><button class="big" id="sameGo" data-hold>Ride</button><button class="big ghost" id="sameNo" data-hold>Set up again</button><button class="text" data-back>Back</button></div></div></section>
 
 <section id="pause" class="screen center"><div class="sheet"><h2 id="pauseHead">Paused</h2><p id="pauseText"></p><div class="row"><button class="big" id="resume" data-hold>Keep riding</button><button class="big ghost" id="restart" data-hold>Start over</button></div><div class="row"><button class="text" id="pRecal" hidden>Set up again</button><button class="text" id="pSet">Settings</button><button class="text" id="quit">Leave the run</button></div></div></section>
 
