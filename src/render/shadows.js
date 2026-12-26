@@ -5,6 +5,8 @@ export class Shadows {
   constructor(renderer, size = 2048) {
     this.r = renderer; this.scene = new THREE.Scene(); this.levels = [[7, 0], [46, 26], [175, 120]].map(([half, ahead], i) => { const n = i === 2 ? size / 2 : size; const rt = new THREE.WebGLRenderTarget(n, n, { colorSpace: THREE.NoColorSpace, format: THREE.RedFormat, type: THREE.UnsignedByteType }); rt.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); rt.depthTexture.compareFunction = THREE.LessEqualCompare; rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.LinearFilter; const cam = new THREE.OrthographicCamera(-half, half, half, -half, 1, 900); return { half, ahead, rt, cam, n }; });
     U.uSh0.value = this.levels[0].rt.depthTexture; U.uSh1.value = this.levels[1].rt.depthTexture; U.uSh2.value = this.levels[2].rt.depthTexture; this.bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1); this.frame = 0;
+    // Give every map real depth storage now. Lower qualities never draw the far ones, and an empty one breaks every material that reads shadows.
+    const old = renderer.getRenderTarget(); for (const v of this.levels) { renderer.setRenderTarget(v.rt); renderer.clear(true, true, false); } renderer.setRenderTarget(old);
   }
   // casters: list of per-level arrays of objects living in their own scenes
   render(scenes, target, fwd) {
