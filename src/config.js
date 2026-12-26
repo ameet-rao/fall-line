@@ -16,7 +16,7 @@ export const TRACK = {
   tuckOn: 0.4, tuckOff: 0.28, tuckHoldS: 0.08,
   popCrouch: 0.26, popWindowS: 0.6, popRise: 1.15, popCooldownS: 0.55,
   grabDrop: 0.08, grabHoldS: 0.05, handsUpBrakeS: 0.4, flipWindowS: 0.25,
-  minConfidence: 0.3, holdS: 0.3, pauseS: 0.8,
+  minConfidence: 0.15, holdS: 0.6, pauseS: 1.4, goneS: 3,
   recenterS: 20, sensitivity: 1, assist: 0.35,
   hunch: [0.13, 0.22], // seated mode: how far the back rounds for a full crouch, in torso lengths
   hunchRise: 0.32, shrugRise: 0.7, // seated jump: sitting up fast from a hunch, or a quick shrug; torso lengths per second

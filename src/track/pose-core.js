@@ -11,5 +11,7 @@ export class PoseCore {
   }
   async upgrade() { if (this.name === 'full' || this.up) return; this.up = true; const m = await unpack('pose_full.json'); const n = await this._make(m); const o = this.lm; this.lm = n; this.name = 'full'; this.last = 0; o.close(); this.note({ model: 'full' }); }
   async lite() { if (this.name !== 'full') return; const n = await this._make(await unpack('pose_lite.json')); const o = this.lm; this.lm = n; this.name = 'lite'; o.close(); this.note({ model: 'lite' }); }
-  detect(img, t) { const ts = Math.max(this.last + 1, t); this.last = ts; const a = performance.now(), r = this.lm.detectForVideo(img, ts); return { lm: r.landmarks[0] || null, ms: performance.now() - a }; }
+  detect(img, t) { const ts = Math.max(this.last + 1, t); this.last = ts; const a = performance.now(); let lm = null; try { lm = this.lm.detectForVideo(img, ts).landmarks[0] || null; } catch (e) { if (this.delegate !== 'GPU') throw e; } if (lm) this.hit = true; else if (!this.hit) this._blind(a); return { lm, ms: performance.now() - a }; }
+  // Some graphics drivers run the model but never find anybody. After four seconds without a single hit, use the processor instead.
+  async _blind(now) { this.t0 = this.t0 || now; if (this.delegate !== 'GPU' || this.moving || now - this.t0 < 4000) return; this.moving = true; try { const m = await unpack('pose_lite.json'); this.delegate = 'CPU'; const n = await this._make(m), o = this.lm; this.lm = n; this.name = 'lite'; this.last = 0; o.close(); this.note({ delegate: 'CPU' }); } catch { this.delegate = 'GPU'; } }
 }
